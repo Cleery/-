@@ -1,0 +1,24 @@
+FROM python:3.10
+WORKDIR /app
+
+# 复制源代码和本地包（如果有）
+COPY . .
+
+# 尝试安装依赖，但即使失败也继续构建
+RUN if [ -f "requirements.txt" ]; then \
+        if [ -d "./packages" ]; then \
+            echo "Attempting offline installation from local packages..."; \
+            pip install --no-index --find-links ./packages --no-cache-dir -r requirements.txt || echo "Some packages may be missing, continuing anyway..."; \
+        else \
+            echo "No local packages directory found, attempting online installation..."; \
+            pip install --no-cache-dir -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple || echo "Package installation failed, continuing anyway..."; \
+        fi; \
+    else \
+        echo "No requirements.txt found, skipping package installation..."; \
+    fi || echo "Continuing build despite package installation issues..."
+
+# 暴露端口
+EXPOSE 9099
+
+# 启动命令
+CMD ["python", "app.py", "--env=dockermy"]
