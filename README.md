@@ -8,7 +8,7 @@ conda activate ruoyi-fastapi
 # 运行后端
 python app.py --env=dev
 ```
-或者双击start.bat 直接启动
+
 
 #### 访问
 
